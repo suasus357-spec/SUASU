@@ -4107,18 +4107,25 @@
       function createMochiFrogOrnamentRig(ornamentType = 'emerald') {
         const root = new THREE.Group();
 
-        const clasp = new THREE.Mesh(claspRingGeo, goldThreadMat);
-        clasp.position.y = ornamentType === 'silver' ? 0.18 : 0.05;
-        clasp.visible = ornamentType === 'silver';
-        root.add(clasp);
-
-        const thread = new THREE.Mesh(threadGeo, goldThreadMat);
-        thread.position.y = ornamentType === 'silver' ? 0.12 : -0.01;
-        thread.visible = ornamentType === 'silver';
-        root.add(thread);
-
         const billboard = new THREE.Group();
         root.add(billboard);
+
+        const clasp = new THREE.Mesh(claspRingGeo, goldThreadMat);
+        const thread = new THREE.Mesh(threadGeo, goldThreadMat);
+        clasp.visible = ornamentType === 'silver';
+        thread.visible = ornamentType === 'silver';
+        if (ornamentType === 'silver') {
+          // Attach the hanging loop to the upper-left handle end of the supplied artwork.
+          clasp.position.set(-0.34, 0.04, 0.015);
+          thread.position.set(-0.34, -0.03, 0.015);
+          billboard.add(clasp);
+          billboard.add(thread);
+        } else {
+          clasp.position.y = 0.05;
+          thread.position.y = -0.01;
+          root.add(clasp);
+          root.add(thread);
+        }
 
         const ornamentImage = ornamentType === 'silver' ? silverArtifactImg : emeraldOrnamentImg;
         const fallbackAspect = ornamentType === 'silver' ? (1728 / 1376) : (360 / 313);
@@ -4129,8 +4136,7 @@
         const mesh = new THREE.Mesh(mochiQuadGeo, shaderMat);
         // The original quad is nearly square; correct its width to preserve each supplied image.
         mesh.scale.x = imageAspect / (0.76 / 0.78);
-        // The silver keepsake's handle points upward and its blade hangs downward.
-        if (ornamentType === 'silver') mesh.rotation.z = -Math.PI / 4;
+        // Keep the supplied diagonal artwork in its original orientation.
         billboard.add(mesh);
 
         const aura = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -4207,7 +4213,7 @@
 
       function spawnMochiOrnament({ hNorm, theta, baseScale, fromNozzle = false }) {
         const idx = mochiItems.length;
-        const ornamentType = idx % 3 === 1 ? 'silver' : 'emerald';
+        const ornamentType = 'silver';
         const yTree = TREE_BASE_Y + hNorm * TREE_HEIGHT + 0.32;
         const coneRadius = TREE_BASE_RADIUS * Math.pow(1.0 - hNorm, 0.88) * 0.98 + 0.16;
         const hangJitterY = Math.sin(idx * 2.41) * 0.045;
@@ -4325,7 +4331,7 @@
       hoodSprite.renderOrder = 6;
       nozzleGroup.add(hoodSprite);
 
-      const emergingRig = createMochiFrogOrnamentRig();
+      const emergingRig = createMochiFrogOrnamentRig('silver');
       emergingRig.clasp.visible = false;
       emergingRig.thread.visible = false;
       emergingRig.shaderMat.uniforms.uAngleIdx.value = 0.0; // Emerges from back like Webpage 1!
@@ -4605,9 +4611,9 @@
 
         state.nozzleVis = 1.0;
         const slotSpec = findNextOpenTreeSlot();
-        const nextOrnamentType = mochiItems.length % 3 === 1 ? 'silver' : 'emerald';
+        const nextOrnamentType = 'silver';
         emergingRig.shaderMat.uniforms.uAtlas.value = nextOrnamentType === 'silver' ? silverAtlasTex : mochiAtlasTex;
-        emergingRig.mesh.rotation.z = nextOrnamentType === 'silver' ? -Math.PI / 4 : 0;
+        emergingRig.mesh.rotation.z = 0;
         const nextImage = nextOrnamentType === 'silver' ? silverArtifactImg : emeraldOrnamentImg;
         const nextAspect = nextImage && nextImage.naturalWidth > 0
           ? nextImage.naturalWidth / nextImage.naturalHeight
